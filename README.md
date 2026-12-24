@@ -291,8 +291,4 @@ spring.application.name=security-service
 spring.config.import=configserver:http://localhost:8888
 ```
 
-## Etat d'avancement
 
-Voir `../Checklist.md` et `../docs/AVANCEMENT.md`.
-
-Prochaines etapes : `meter-simulator` (8086), puis tests de bout en bout, rapport et depot GitHub.
