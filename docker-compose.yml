@@ -1,0 +1,70 @@
+# =====================================================================
+# Infrastructure Docker du projet "Gestion de la consommation d'energie"
+# - MySQL 8.4      : port hote 3307 -> 3306 (5 bases creees par le script d'init)
+# - RabbitMQ       : 5672 (AMQP) et 15672 (interface de gestion)
+# - MailHog        : 1025 (SMTP) et 8025 (interface web)
+# =====================================================================
+name: energie-microservices
+
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: energie-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      TZ: UTC
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./infrastructure/mysql/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    networks:
+      - energie-net
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: energie-rabbitmq
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 20s
+    networks:
+      - energie-net
+
+  mailhog:
+    image: mailhog/mailhog:v1.0.1
+    container_name: energie-mailhog
+    restart: unless-stopped
+    environment:
+      MH_STORAGE: memory
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+    networks:
+      - energie-net
+
+volumes:
+  mysql_data:
+  rabbitmq_data:
+
+networks:
+  energie-net:
+    driver: bridge

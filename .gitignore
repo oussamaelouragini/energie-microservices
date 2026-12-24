@@ -1,0 +1,16 @@
+# Build Maven
+target/
+*.jar
+!.mvn/wrapper/maven-wrapper.jar
+
+# IDE
+.idea/
+*.iml
+.vscode/
+*.code-workspace
+
+# Logs et divers
+*.log
+logs/
+.DS_Store
+Thumbs.db

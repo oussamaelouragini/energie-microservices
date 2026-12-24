@@ -1,0 +1,101 @@
+package tn.epi.energie.notification.controller;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+import tn.epi.energie.notification.dto.NotificationResponse;
+import tn.epi.energie.notification.exception.AccessDeniedException;
+import tn.epi.energie.notification.service.INotificationService;
+
+import java.util.Arrays;
+
+/**
+ * Controleur REST public des notifications, expose via la Gateway sous /api/notifications.
+ */
+@RestController
+@RequestMapping("/api/notifications")
+@Tag(name = "Notifications", description = "Consultation des alertes de depassement de seuil")
+public class NotificationController {
+
+    private final INotificationService notificationService;
+
+    public NotificationController(INotificationService notificationService) {
+        this.notificationService = notificationService;
+    }
+
+    @GetMapping
+    @Operation(summary = "Lister les notifications (filtre lue optionnel)")
+    public Page<NotificationResponse> findAll(
+            @RequestHeader(value = "X-User-Email", required = false) String userEmail,
+            @RequestHeader(value = "X-User-Roles", required = false) String roles,
+            @RequestParam(required = false) Boolean lue,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        Pageable pageable = buildPageable(page, size);
+        String emailFilter = isAdmin(roles) ? null : requireEmail(userEmail);
+        return notificationService.search(lue, emailFilter, pageable);
+    }
+
+    @GetMapping("/{id}")
+    @Operation(summary = "Consulter une notification (ADMIN ou CLIENT destinataire)")
+    public NotificationResponse findById(
+            @PathVariable Long id,
+            @RequestHeader(value = "X-User-Email", required = false) String userEmail,
+            @RequestHeader(value = "X-User-Roles", required = false) String roles) {
+        return notificationService.findById(id, userEmail, isAdmin(roles));
+    }
+
+    @GetMapping("/compteur/{compteurId}")
+    @Operation(summary = "Historique des notifications d'un compteur")
+    public Page<NotificationResponse> findByCompteur(
+            @PathVariable Long compteurId,
+            @RequestHeader(value = "X-User-Email", required = false) String userEmail,
+            @RequestHeader(value = "X-User-Roles", required = false) String roles,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        return notificationService.findByCompteur(compteurId, userEmail, isAdmin(roles),
+                buildPageable(page, size));
+    }
+
+    @PatchMapping("/{id}/lue")
+    @Operation(summary = "Marquer une notification comme lue (ADMIN ou CLIENT destinataire)")
+    public NotificationResponse marquerLue(
+            @PathVariable Long id,
+            @RequestHeader(value = "X-User-Email", required = false) String userEmail,
+            @RequestHeader(value = "X-User-Roles", required = false) String roles) {
+        return notificationService.marquerLue(id, userEmail, isAdmin(roles));
+    }
+
+    private Pageable buildPageable(int page, int size) {
+        int safePage = Math.max(page, 0);
+        int safeSize = Math.min(Math.max(size, 1), 100);
+        return PageRequest.of(safePage, safeSize,
+                Sort.by(Sort.Order.desc("dateEnvoi"), Sort.Order.desc("id")));
+    }
+
+    private boolean isAdmin(String roles) {
+        if (roles == null) {
+            return false;
+        }
+        return Arrays.stream(roles.split(","))
+                .map(String::trim)
+                .anyMatch("ROLE_ADMIN"::equalsIgnoreCase);
+    }
+
+    private String requireEmail(String email) {
+        if (email == null || email.isBlank()) {
+            throw new AccessDeniedException("Utilisateur non authentifie");
+        }
+        return email.trim();
+    }
+}
