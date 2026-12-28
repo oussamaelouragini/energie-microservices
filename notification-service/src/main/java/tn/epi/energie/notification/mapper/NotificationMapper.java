@@ -48,8 +48,9 @@ public class NotificationMapper {
         notification.setValeurReleve(event.getValeurReleve());
         notification.setSeuil(event.getSeuil());
         notification.setSujet("Alerte seuil depasse - " + event.getReferenceCompteur());
+        // Le seuil est un seuil d'alerte compare a la valeur du releve (et non une consommation mensuelle cumulee)
         notification.setMessage(String.format(Locale.ROOT,
-                "Le releve du compteur %s (valeur %.2f) depasse le seuil mensuel de %.2f.",
+                "Le releve du compteur %s (valeur %.2f) depasse le seuil d'alerte de %.2f.",
                 event.getReferenceCompteur(), event.getValeurReleve(), event.getSeuil()));
         notification.setLue(false);
         notification.setDateEnvoi(LocalDateTime.now());

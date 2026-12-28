@@ -109,6 +109,8 @@ public class SecurityConfig {
                         .pathMatchers(HttpMethod.DELETE, "/api/compteurs/**").hasRole("ADMIN")
                         .pathMatchers(HttpMethod.POST, "/api/releves/**").hasRole("ADMIN")
                         .pathMatchers(HttpMethod.POST, "/api/factures/generer").hasRole("ADMIN")
+                        // Simulation du compteur numerique : pilotage reserve aux administrateurs
+                        .pathMatchers("/api/simulateur/**").hasRole("ADMIN")
                         // Paiement d'une facture et lecture d'une notification : admin ou client proprietaire
                         .pathMatchers(HttpMethod.PATCH, "/api/factures/*/payer").hasAnyRole("ADMIN", "CLIENT")
                         .pathMatchers(HttpMethod.PATCH, "/api/notifications/*/lue").hasAnyRole("ADMIN", "CLIENT")

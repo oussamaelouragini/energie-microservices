@@ -33,6 +33,7 @@
         <module>reading-service</module>
         <module>billing-service</module>
         <module>notification-service</module>
+        <module>meter-simulator</module>
     </modules>
 
     <properties>

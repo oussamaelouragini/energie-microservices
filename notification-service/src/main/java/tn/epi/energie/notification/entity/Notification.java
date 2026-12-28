@@ -60,7 +60,7 @@ public class Notification {
     @Column(name = "valeur_releve", nullable = false)
     private Double valeurReleve;
 
-    /** Seuil mensuel du compteur au moment du releve. */
+    /** Seuil d'alerte du compteur au moment du releve. */
     @Column(name = "seuil", nullable = false)
     private Double seuil;
 
