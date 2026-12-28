@@ -27,7 +27,7 @@ Le fichier `docker-compose.yml` lance MySQL 8.4, RabbitMQ et MailHog :
 | `energie-mailhog` | `1025`, `8025` | SMTP et interface web (`http://localhost:8025`) |
 
 ```powershell
-# Demarrer Docker Desktop puis, depuis energie-microservices/ :
+# Depuis la racine du depot (Docker Desktop demarre) :
 docker compose up -d
 docker compose ps
 
@@ -46,7 +46,7 @@ Arret : `docker compose down` (ajouter `-v` pour supprimer aussi les volumes et 
 
 ## Compiler
 
-Depuis `energie-microservices/` :
+Depuis la racine du depot :
 
 ```powershell
 .\mvnw.cmd -DskipTests package
@@ -56,7 +56,7 @@ Depuis `energie-microservices/` :
 
 `config-server` d'abord, puis `discovery-server`, puis les services metier, le simulateur et `api-gateway` (tous importent leur configuration depuis `http://localhost:8888`).
 
-Raccourci depuis la racine du projet (PowerShell) :
+Raccourci depuis la racine du depot (PowerShell) :
 
 ```powershell
 .\start-all.ps1   # verifie Docker, lance chaque jar dans sa fenetre et attend 8888 puis 8761
@@ -65,7 +65,7 @@ Raccourci depuis la racine du projet (PowerShell) :
 
 `start-all.ps1` attend que `config-server` reponde sur 8888 avant de lancer les autres services, puis que `discovery-server` reponde sur 8761 avant de lancer les services metier, le simulateur et la Gateway.
 
-Dans huit terminaux separes, depuis `energie-microservices/` :
+Dans neuf terminaux separes, depuis la racine du depot :
 
 ```powershell
 # Terminal 1 — configuration centralisee (8888)
@@ -345,8 +345,6 @@ spring.config.import=configserver:http://localhost:8888
 
 ## Etat d'avancement
 
-Voir `../Checklist.md` et `../docs/AVANCEMENT.md`.
-
-Prochaines etapes : validation de cette etape, puis rapport explicatif PDF et depot GitHub (voir `../Checklist.md`).
+Projet complet (services techniques, securite JWT, services metier, simulateur). Prochaines etapes : validation, puis rapport explicatif PDF et depot GitHub.
 
 
