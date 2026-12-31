@@ -106,6 +106,14 @@ public class NotificationServiceImpl implements INotificationService {
         return notificationMapper.toResponse(notificationRepository.save(notification));
     }
 
+    @Override
+    public void delete(Long id, String userEmail, boolean admin) {
+        // La notification doit exister (sinon 404), appartenir a l'utilisateur (ou admin), puis etre supprimee
+        Notification notification = getNotificationOrThrow(id);
+        checkOwnership(notification, userEmail, admin);
+        notificationRepository.delete(notification);
+    }
+
     private Notification getNotificationOrThrow(Long id) {
         return notificationRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Notification introuvable : " + id));

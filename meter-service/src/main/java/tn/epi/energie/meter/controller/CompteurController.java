@@ -88,11 +88,11 @@ public class CompteurController {
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @Operation(summary = "Supprimer un compteur (ADMIN)")
+    @Operation(summary = "Supprimer un compteur (ADMIN ou CLIENT proprietaire)")
     public void delete(@PathVariable Long id,
+                       @RequestHeader(value = "X-User-Email", required = false) String userEmail,
                        @RequestHeader(value = "X-User-Roles", required = false) String roles) {
-        requireAdmin(roles);
-        compteurService.delete(id);
+        compteurService.delete(id, userEmail, isAdmin(roles));
     }
 
     private Pageable buildPageable(int page, int size) {

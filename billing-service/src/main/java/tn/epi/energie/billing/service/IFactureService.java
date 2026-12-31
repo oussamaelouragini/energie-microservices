@@ -20,4 +20,7 @@ public interface IFactureService {
     Page<FactureResponse> findByCompteur(Long compteurId, String userEmail, boolean admin, Pageable pageable);
 
     FactureResponse payer(Long id, String userEmail, boolean admin);
+
+    /** Supprime une facture existante (ADMIN ou CLIENT proprietaire). */
+    void delete(Long id, String userEmail, boolean admin);
 }

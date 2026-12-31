@@ -103,13 +103,25 @@ public class SecurityConfig {
                         .pathMatchers(HttpMethod.POST, "/api/auth/signup", "/api/auth/signin").permitAll()
                         // Sante de la passerelle
                         .pathMatchers("/actuator/health", "/actuator/info").permitAll()
+                        // Interface web statique servie par la Gateway (meme origine que l'API, sans JWT).
+                        // Fichiers a la racine uniquement : les chemins /api/** restent proteges.
+                        .pathMatchers(HttpMethod.GET,
+                                "/", "/index.html", "/app.js", "/style.css", "/favicon.ico",
+                                "/*.html", "/*.css", "/*.js", "/*.ico", "/*.png", "/*.svg",
+                                "/*.jpg", "/*.jpeg", "/*.gif", "/*.webp", "/*.woff", "/*.woff2").permitAll()
                         // Actions d'administration des services metier
                         .pathMatchers(HttpMethod.POST, "/api/compteurs/**").hasRole("ADMIN")
                         .pathMatchers(HttpMethod.PUT, "/api/compteurs/**").hasRole("ADMIN")
-                        .pathMatchers(HttpMethod.DELETE, "/api/compteurs/**").hasRole("ADMIN")
+                        // Suppression des donnees metier : admin ou client proprietaire
+                        // (le controle d'appartenance est fait dans chaque service metier)
+                        .pathMatchers(HttpMethod.DELETE, "/api/compteurs/**", "/api/releves/**",
+                                "/api/notifications/**", "/api/factures/**").hasAnyRole("ADMIN", "CLIENT")
                         .pathMatchers(HttpMethod.POST, "/api/releves/**").hasRole("ADMIN")
                         .pathMatchers(HttpMethod.POST, "/api/factures/generer").hasRole("ADMIN")
-                        // Simulation du compteur numerique : pilotage reserve aux administrateurs
+                        // Simulation du compteur numerique : consultation du statut en lecture seule
+                        // autorisee aux administrateurs et aux clients (panneau client sans pilotage)
+                        .pathMatchers(HttpMethod.GET, "/api/simulateur/statut").hasAnyRole("ADMIN", "CLIENT")
+                        // Pilotage du simulateur (demarrer, arreter, releves, depassement) reserve aux administrateurs
                         .pathMatchers("/api/simulateur/**").hasRole("ADMIN")
                         // Paiement d'une facture et lecture d'une notification : admin ou client proprietaire
                         .pathMatchers(HttpMethod.PATCH, "/api/factures/*/payer").hasAnyRole("ADMIN", "CLIENT")

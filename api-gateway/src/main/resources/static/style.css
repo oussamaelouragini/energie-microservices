@@ -1,0 +1,964 @@
+/* =====================================================================
+   Feuille de style de l'interface web de demonstration (Energie).
+   Design simple et responsive (mobile et ordinateur), sans framework.
+   ===================================================================== */
+
+:root {
+  --couleur-primaire: #0f766e;
+  --couleur-primaire-fonce: #115e59;
+  --couleur-primaire-clair: #ccfbf1;
+  --couleur-fond: #f1f5f9;
+  --couleur-surface: #ffffff;
+  --couleur-texte: #0f172a;
+  --couleur-texte-secondaire: #475569;
+  --couleur-bordure: #e2e8f0;
+
+  --couleur-erreur: #b91c1c;
+  --fond-erreur: #fef2f2;
+  --bordure-erreur: #fecaca;
+
+  --couleur-succes: #15803d;
+  --fond-succes: #f0fdf4;
+  --bordure-succes: #bbf7d0;
+
+  --couleur-info: #1d4ed8;
+  --fond-info: #eff6ff;
+  --bordure-info: #bfdbfe;
+
+  --couleur-avertissement: #b45309;
+  --fond-avertissement: #fffbeb;
+  --bordure-avertissement: #fde68a;
+
+  --rayon: 10px;
+  --ombre: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.05);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--couleur-texte);
+  background: var(--couleur-fond);
+}
+
+[hidden] {
+  display: none !important;
+}
+
+code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: #e2e8f0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.85em;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  line-height: 1.25;
+}
+
+h1 {
+  font-size: 1.35rem;
+}
+
+h2 {
+  font-size: 1.25rem;
+}
+
+h3 {
+  font-size: 1.05rem;
+}
+
+p {
+  margin: 0;
+}
+
+/* ---------------- En-tete ---------------- */
+
+.entete {
+  background: var(--couleur-surface);
+  border-bottom: 1px solid var(--couleur-bordure);
+  box-shadow: var(--ombre);
+}
+
+.entete-interieur {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0.75rem 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+}
+
+.marque {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-right: auto;
+}
+
+.marque-icone {
+  width: 2.2rem;
+  height: 2.2rem;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--couleur-primaire);
+  color: #ffffff;
+  font-size: 1.15rem;
+}
+
+.marque-texte {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.marque-texte strong {
+  font-size: 1.05rem;
+  letter-spacing: 0.01em;
+}
+
+.marque-texte small {
+  color: var(--couleur-texte-secondaire);
+  font-size: 0.78rem;
+}
+
+.liens-outils {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.liens-outils a {
+  padding: 0.3rem 0.7rem;
+  border: 1px solid var(--couleur-bordure);
+  border-radius: 999px;
+  color: var(--couleur-primaire-fonce);
+  background: #f8fafc;
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.liens-outils a:hover {
+  background: var(--couleur-primaire-clair);
+  border-color: var(--couleur-primaire);
+}
+
+.zone-utilisateur {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.utilisateur-email {
+  font-weight: 600;
+  font-size: 0.88rem;
+}
+
+.utilisateur-roles {
+  display: inline-flex;
+  gap: 0.3rem;
+}
+
+/* ---------------- Conteneur principal ---------------- */
+
+.conteneur {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 1.25rem 1rem 2rem;
+  flex: 1;
+}
+
+.pied {
+  padding: 1rem;
+  text-align: center;
+  color: var(--couleur-texte-secondaire);
+  font-size: 0.8rem;
+  border-top: 1px solid var(--couleur-bordure);
+  background: var(--couleur-surface);
+}
+
+/* ---------------- Bandeau de messages ---------------- */
+
+.bandeau {
+  position: sticky;
+  top: 0.5rem;
+  z-index: 50;
+  margin-bottom: 1rem;
+  padding: 0.8rem 1rem;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border: 1px solid var(--couleur-bordure);
+  border-left-width: 5px;
+  border-radius: var(--rayon);
+  background: var(--couleur-surface);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.bandeau.erreur {
+  color: var(--couleur-erreur);
+  background: var(--fond-erreur);
+  border-color: var(--bordure-erreur);
+  border-left-color: var(--couleur-erreur);
+}
+
+.bandeau.succes {
+  color: var(--couleur-succes);
+  background: var(--fond-succes);
+  border-color: var(--bordure-succes);
+  border-left-color: var(--couleur-succes);
+}
+
+.bandeau.info {
+  color: var(--couleur-info);
+  background: var(--fond-info);
+  border-color: var(--bordure-info);
+  border-left-color: var(--couleur-info);
+}
+
+.bandeau-fermer {
+  flex: 0 0 auto;
+  width: 1.7rem;
+  height: 1.7rem;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.bandeau-fermer:hover {
+  background: rgba(15, 23, 42, 0.08);
+}
+
+/* ---------------- Authentification ---------------- */
+
+/* Chaque interface d'authentification (connexion ou inscription) est seule
+   et centree sur la page : une carte unique par ecran. */
+.interface-auth {
+  max-width: 460px;
+  margin: 1.25rem auto 0;
+}
+
+.carte-auth {
+  margin-bottom: 0;
+}
+
+/* Lien de bascule entre les deux interfaces (connexion <-> inscription). */
+.lien-auth {
+  margin-top: 0.9rem;
+  text-align: center;
+  color: var(--couleur-texte-secondaire);
+  font-size: 0.88rem;
+}
+
+.lien-auth a {
+  color: var(--couleur-primaire-fonce);
+  font-weight: 600;
+}
+
+.lien-auth a:hover {
+  text-decoration: none;
+}
+
+.texte-secondaire {
+  color: var(--couleur-texte-secondaire);
+  font-size: 0.9rem;
+}
+
+.aide {
+  margin-top: 0.75rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: 8px;
+  background: #f8fafc;
+  border: 1px dashed var(--couleur-bordure);
+  color: var(--couleur-texte-secondaire);
+  font-size: 0.82rem;
+}
+
+/* ---------------- Cartes ---------------- */
+
+.carte {
+  padding: 1.15rem;
+  border: 1px solid var(--couleur-bordure);
+  border-radius: var(--rayon);
+  background: var(--couleur-surface);
+  box-shadow: var(--ombre);
+  margin-bottom: 1rem;
+}
+
+.carte-entete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.pastille {
+  min-width: 1.8rem;
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  background: var(--couleur-primaire-clair);
+  color: var(--couleur-primaire-fonce);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* ---------------- Formulaires et boutons ---------------- */
+
+.formulaire {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  margin-top: 0.9rem;
+}
+
+.champ {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.champ label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--couleur-texte-secondaire);
+}
+
+.champ input,
+.champ select {
+  width: 100%;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #ffffff;
+  color: var(--couleur-texte);
+  font: inherit;
+  font-size: 0.95rem;
+}
+
+.champ input:focus,
+.champ select:focus {
+  outline: 3px solid rgba(15, 118, 110, 0.2);
+  border-color: var(--couleur-primaire);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.6rem 1rem;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn-petit {
+  padding: 0.35rem 0.65rem;
+  font-size: 0.8rem;
+}
+
+.btn-primaire {
+  background: var(--couleur-primaire);
+  color: #ffffff;
+}
+
+.btn-primaire:hover:not(:disabled) {
+  background: var(--couleur-primaire-fonce);
+}
+
+.btn-secondaire {
+  background: #ffffff;
+  color: var(--couleur-texte);
+  border-color: #cbd5e1;
+}
+
+.btn-secondaire:hover:not(:disabled) {
+  background: #f1f5f9;
+}
+
+.btn-danger {
+  background: #ffffff;
+  color: var(--couleur-erreur);
+  border-color: #fca5a5;
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: var(--fond-erreur);
+}
+
+.btn-avertissement {
+  background: var(--fond-avertissement);
+  color: var(--couleur-avertissement);
+  border-color: var(--bordure-avertissement);
+}
+
+.btn-avertissement:hover:not(:disabled) {
+  background: #fef3c7;
+}
+
+/* ---------------- Onglets ---------------- */
+
+.onglets {
+  display: flex;
+  gap: 0.25rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--couleur-bordure);
+  overflow-x: auto;
+}
+
+.onglet {
+  padding: 0.65rem 1rem;
+  border: none;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  color: var(--couleur-texte-secondaire);
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.onglet:hover {
+  color: var(--couleur-primaire-fonce);
+}
+
+.onglet.actif {
+  color: var(--couleur-primaire-fonce);
+  border-bottom-color: var(--couleur-primaire);
+}
+
+.panneau-entete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+/* Groupe badge d'etat + bouton d'actualisation dans l'en-tete du panneau */
+.actions-entete {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* ---------------- Tableaux ---------------- */
+
+.table-scroll {
+  overflow-x: auto;
+  margin: 0 -0.25rem;
+  padding: 0 0.25rem;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.table-compteurs {
+  min-width: 620px;
+}
+
+.table-releves {
+  min-width: 580px;
+}
+
+.table-notifications {
+  min-width: 860px;
+}
+
+.table-factures {
+  min-width: 820px;
+}
+
+th {
+  padding: 0.5rem 0.6rem;
+  text-align: left;
+  color: var(--couleur-texte-secondaire);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--couleur-bordure);
+}
+
+td {
+  padding: 0.6rem;
+  vertical-align: middle;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+tbody tr:last-child td {
+  border-bottom: none;
+}
+
+tbody tr:hover td {
+  background: #f8fafc;
+}
+
+td.vide {
+  padding: 1.1rem 0.6rem;
+  text-align: center;
+  color: var(--couleur-texte-secondaire);
+  font-style: italic;
+}
+
+.cellule-message {
+  min-width: 280px;
+  max-width: 420px;
+  white-space: normal;
+}
+
+.cellule-compteur small {
+  color: var(--couleur-texte-secondaire);
+  font-size: 0.78rem;
+}
+
+/* Cellule Action : boutons alignes (payer / marquer lue / supprimer) */
+.actions-cellule {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+/* Bouton icone compact (suppression) */
+.btn-icone {
+  padding: 0.35rem 0.45rem;
+  line-height: 1;
+}
+
+.icone-supprimer {
+  display: block;
+}
+
+/* ---------------- Badges ---------------- */
+
+.badge {
+  display: inline-block;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.badge-alerte {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.badge-ok {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.badge-attention {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.badge-neutre {
+  background: #e2e8f0;
+  color: #334155;
+}
+
+.badge-admin {
+  background: #ede9fe;
+  color: #5b21b6;
+}
+
+.badge-client {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+/* ---------------- Espace administrateur ---------------- */
+
+.grille-formulaires {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+
+.grille-formulaires .carte {
+  margin-bottom: 0;
+}
+
+/* ---------------- Simulateur ---------------- */
+
+.grille-parametres {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 0.75rem;
+}
+
+.rangee-boutons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.grille-statut {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 0.75rem;
+}
+
+.statut-case {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--couleur-bordure);
+  border-radius: 8px;
+  background: #f8fafc;
+}
+
+.statut-case span {
+  color: var(--couleur-texte-secondaire);
+  font-size: 0.76rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.statut-case strong {
+  font-size: 0.98rem;
+  overflow-wrap: anywhere;
+}
+
+/* ---------------- Compteur numerique simule (HTML/CSS, sans image) ---------------- */
+
+.carte-compteur {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Boitier gris du compteur : degrade metallique, bords biseautes et ombre */
+.compteur-numerique {
+  position: relative;
+  width: min(100%, 430px);
+  padding: 1.1rem 1.25rem 1rem;
+  border: 2px solid #64748b;
+  border-radius: 16px;
+  background: linear-gradient(150deg, #e2e8f0 0%, #cbd5e1 40%, #94a3b8 100%);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.75),
+    inset 0 -5px 10px rgba(15, 23, 42, 0.25),
+    0 12px 22px rgba(15, 23, 42, 0.18);
+  color: #1e293b;
+}
+
+/* Vis de fixation aux quatre coins du boitier */
+.compteur-vis {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #f8fafc, #64748b 75%);
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.6);
+}
+
+.vis-hg {
+  top: 8px;
+  left: 8px;
+}
+
+.vis-hd {
+  top: 8px;
+  right: 8px;
+}
+
+.vis-bg {
+  bottom: 8px;
+  left: 8px;
+}
+
+.vis-bd {
+  bottom: 8px;
+  right: 8px;
+}
+
+.compteur-entete {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: 0 0.45rem 0.5rem;
+}
+
+.compteur-marque {
+  color: #334155;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.compteur-modele {
+  color: #475569;
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* Cadre sombre autour de l'ecran LCD */
+.compteur-ecran {
+  padding: 0.5rem;
+  border-radius: 10px;
+  background: linear-gradient(160deg, #334155, #0f172a);
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.55),
+    0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+/* Ecran LCD sombre avec chiffres vert clair en police monospace */
+.compteur-lcd {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 0.4rem;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid #1e293b;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #0b1f16 0%, #07130d 100%);
+  box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.8);
+  color: #86efac;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Courier New", monospace;
+  text-shadow:
+    0 0 6px rgba(134, 239, 172, 0.85),
+    0 0 14px rgba(74, 222, 128, 0.4);
+}
+
+.compteur-chiffres {
+  font-size: clamp(1.8rem, 7vw, 2.6rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+}
+
+.compteur-unite {
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+/* Plaque de reference du compteur sous l'ecran */
+.compteur-reference {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.4rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 4px;
+  background: rgba(15, 23, 42, 0.75);
+  color: #cbd5e1;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Courier New", monospace;
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+}
+
+.compteur-reference-label {
+  color: #94a3b8;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Voyants : eteints en gris, allumes en vert (normal) ou rouge clignotant (alerte) */
+.compteur-voyants {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  margin: 0.8rem 0.25rem 0.55rem;
+  color: #334155;
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.voyant-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.voyant {
+  width: 0.82rem;
+  height: 0.82rem;
+  border: 1px solid rgba(15, 23, 42, 0.45);
+  border-radius: 50%;
+  background: #64748b;
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.5);
+}
+
+.voyant-vert.allume {
+  background: radial-gradient(circle at 35% 30%, #bbf7d0, #22c55e 55%, #15803d);
+  box-shadow: 0 0 8px rgba(34, 197, 94, 0.9);
+}
+
+.voyant-rouge.allume {
+  background: radial-gradient(circle at 35% 30%, #fecaca, #ef4444 55%, #b91c1c);
+  box-shadow: 0 0 8px rgba(239, 68, 68, 0.95);
+}
+
+.voyant-rouge.clignote {
+  animation: clignoter-voyant 0.8s steps(2, start) infinite;
+}
+
+@keyframes clignoter-voyant {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.25;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .voyant-rouge.clignote {
+    animation: none;
+  }
+}
+
+/* Petite jauge de consommation par rapport au seuil */
+.compteur-jauge-bloc {
+  margin: 0 0.25rem;
+}
+
+.compteur-jauge-legende {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  margin-bottom: 0.3rem;
+  color: #334155;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.compteur-jauge {
+  height: 0.65rem;
+  border: 1px solid #334155;
+  border-radius: 999px;
+  background: #475569;
+  box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.55);
+  overflow: hidden;
+}
+
+.compteur-jauge-remplissage {
+  width: 0%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #16a34a, #86efac);
+  transition: width 0.4s ease, background 0.2s ease;
+}
+
+.compteur-jauge-remplissage.depasse {
+  background: linear-gradient(90deg, #dc2626, #f87171);
+}
+
+.compteur-legende {
+  margin-top: 0.65rem;
+  color: var(--couleur-texte-secondaire);
+  font-size: 0.78rem;
+  text-align: center;
+}
+
+/* Message de lecture seule affiche aux clients dans le panneau simulateur */
+.aide-simulateur {
+  margin: 0 0 1rem;
+}
+
+/* ---------------- Responsive (telephone) ---------------- */
+
+@media (max-width: 720px) {
+  body {
+    font-size: 14px;
+  }
+
+  .entete-interieur {
+    padding: 0.7rem 0.8rem;
+    gap: 0.6rem;
+  }
+
+  .marque {
+    width: 100%;
+  }
+
+  .liens-outils {
+    order: 3;
+    width: 100%;
+  }
+
+  .zone-utilisateur {
+    margin-left: auto;
+  }
+
+  .conteneur {
+    padding: 1rem 0.75rem 1.5rem;
+  }
+
+  .carte {
+    padding: 0.95rem;
+  }
+
+  .rangee-boutons .btn {
+    flex: 1 1 auto;
+  }
+}

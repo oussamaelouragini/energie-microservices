@@ -8,6 +8,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -45,6 +46,15 @@ public class ReleveController {
                                  @RequestHeader(value = "X-User-Roles", required = false) String roles) {
         requireAdmin(roles);
         return releveService.create(request);
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(summary = "Supprimer un releve (ADMIN ou CLIENT proprietaire)")
+    public void delete(@PathVariable Long id,
+                       @RequestHeader(value = "X-User-Email", required = false) String userEmail,
+                       @RequestHeader(value = "X-User-Roles", required = false) String roles) {
+        releveService.delete(id, userEmail, isAdmin(roles));
     }
 
     @GetMapping

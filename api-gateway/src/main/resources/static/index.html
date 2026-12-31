@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Énergie — Gestion de la consommation</title>
+  <!-- Interface statique servie par la Gateway (http://localhost:8080) : aucune ressource externe. -->
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+
+  <!-- ================= En-tete : marque, liens outils et utilisateur connecte ================= -->
+  <header class="entete">
+    <div class="entete-interieur">
+      <div class="marque">
+        <span class="marque-icone" aria-hidden="true">⚡</span>
+        <span class="marque-texte">
+          <strong>Énergie</strong>
+          <small>Gestion de la consommation</small>
+        </span>
+      </div>
+
+      <nav class="liens-outils" aria-label="Outils de démonstration">
+        <a href="http://localhost:8025" target="_blank" rel="noopener" title="Emails interceptés (SMTP 1025)">MailHog</a>
+        <a href="http://localhost:15672" target="_blank" rel="noopener" title="Console RabbitMQ (guest / guest)">RabbitMQ</a>
+        <a href="http://localhost:8761" target="_blank" rel="noopener" title="Annuaire Eureka">Eureka</a>
+      </nav>
+
+      <div class="zone-utilisateur">
+        <span id="utilisateur-email" class="utilisateur-email"></span>
+        <span id="utilisateur-roles" class="utilisateur-roles"></span>
+        <button type="button" id="btn-deconnexion" class="btn btn-petit btn-secondaire" hidden>Déconnexion</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="conteneur">
+
+    <!-- Bandeau de messages (erreurs 400/401/403/404, succes, information) -->
+    <div id="bandeau" class="bandeau" role="alert" aria-live="polite" hidden>
+      <span id="bandeau-texte"></span>
+      <button type="button" id="btn-fermer-bandeau" class="bandeau-fermer" aria-label="Fermer le message">✕</button>
+    </div>
+
+    <!-- ================= Vue 1 : authentification (deux interfaces distinctes) ================= -->
+    <section id="vue-auth" class="vue">
+
+      <!-- Interface 1 : Connexion (sign in) — route #/connexion -->
+      <div id="vue-connexion" class="interface-auth">
+        <article class="carte carte-auth">
+          <h1>Connexion</h1>
+          <p class="texte-secondaire">Connectez-vous avec votre email pour obtenir un jeton JWT.</p>
+          <form id="form-connexion" class="formulaire">
+            <div class="champ">
+              <label for="connexion-email">Email</label>
+              <input id="connexion-email" name="email" type="email" autocomplete="username"
+                     placeholder="admin@energie.tn" required>
+            </div>
+            <div class="champ">
+              <label for="connexion-mot-de-passe">Mot de passe</label>
+              <input id="connexion-mot-de-passe" name="password" type="password" autocomplete="current-password"
+                     placeholder="Admin@12345" required>
+            </div>
+            <button type="submit" class="btn btn-primaire">Se connecter</button>
+          </form>
+          <!-- Lien vers l'interface d'inscription -->
+          <p class="lien-auth">
+            Pas encore de compte ?
+            <a href="#/inscription" id="lien-vers-inscription">S'inscrire</a>
+          </p>
+          <p class="aide">
+            Comptes de démonstration : <code>admin@energie.tn</code> / <code>Admin@12345</code> (admin)
+            et <code>client@energie.tn</code> / <code>Client@12345</code> (client).
+          </p>
+        </article>
+      </div>
+
+      <!-- Interface 2 : Inscription (sign up) — route #/inscription, masquee par defaut -->
+      <div id="vue-inscription" class="interface-auth" hidden>
+        <article class="carte carte-auth">
+          <h1>Inscription</h1>
+          <p class="texte-secondaire">Créez un compte client (rôle <code>ROLE_CLIENT</code>).</p>
+          <form id="form-inscription" class="formulaire">
+            <div class="champ">
+              <label for="inscription-email">Email</label>
+              <input id="inscription-email" name="email" type="email" autocomplete="username"
+                     placeholder="nouveau.client@energie.tn" required>
+            </div>
+            <div class="champ">
+              <label for="inscription-mot-de-passe">Mot de passe</label>
+              <input id="inscription-mot-de-passe" name="password" type="password" autocomplete="new-password"
+                     minlength="8" maxlength="100" placeholder="8 caractères minimum" required>
+            </div>
+            <button type="submit" class="btn btn-secondaire">S'inscrire</button>
+          </form>
+          <!-- Lien vers l'interface de connexion -->
+          <p class="lien-auth">
+            Déjà un compte ?
+            <a href="#/connexion" id="lien-vers-connexion">Se connecter</a>
+          </p>
+          <p class="aide">Le mot de passe doit contenir entre 8 et 100 caractères.</p>
+        </article>
+      </div>
+
+    </section>
+
+    <!-- ================= Vue 2 : application (tableau de bord, admin, simulateur) ================= -->
+    <section id="vue-app" class="vue" hidden>
+
+      <nav class="onglets" aria-label="Navigation principale">
+        <button type="button" class="onglet actif" data-vue="tableau-de-bord" aria-selected="true">Tableau de bord</button>
+        <button type="button" class="onglet" id="nav-admin" data-vue="admin" aria-selected="false" hidden>Administration</button>
+        <button type="button" class="onglet" id="nav-simulateur" data-vue="simulateur" aria-selected="false" hidden>Simulateur</button>
+      </nav>
+
+      <!-- ---------- Tableau de bord (client et admin) ---------- -->
+      <div id="panneau-tableau-de-bord" class="panneau">
+        <div class="panneau-entete">
+          <h2>Tableau de bord</h2>
+          <button type="button" id="btn-actualiser" class="btn btn-secondaire btn-petit">Actualiser</button>
+        </div>
+
+        <article class="carte">
+          <div class="carte-entete">
+            <h3>Compteurs</h3>
+            <span class="pastille" id="compteur-compteurs">0</span>
+          </div>
+          <div class="table-scroll">
+            <table class="table-compteurs">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Référence</th>
+                  <th>Type</th>
+                  <th>Seuil d'alerte</th>
+                  <th>Email client</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="corps-compteurs"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="carte">
+          <div class="carte-entete">
+            <h3>Relevés</h3>
+            <span class="pastille" id="compteur-releves">0</span>
+          </div>
+          <div class="table-scroll">
+            <table class="table-releves">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Compteur</th>
+                  <th>Valeur</th>
+                  <th>Seuil</th>
+                  <th>Statut</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="corps-releves"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="carte">
+          <div class="carte-entete">
+            <h3>Notifications</h3>
+            <span class="pastille" id="compteur-notifications">0</span>
+          </div>
+          <div class="table-scroll">
+            <table class="table-notifications">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Compteur</th>
+                  <th>Message</th>
+                  <th>Destinataire</th>
+                  <th>Envoi</th>
+                  <th>Lecture</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="corps-notifications"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="carte">
+          <div class="carte-entete">
+            <h3>Factures</h3>
+            <span class="pastille" id="compteur-factures">0</span>
+          </div>
+          <div class="table-scroll">
+            <table class="table-factures">
+              <thead>
+                <tr>
+                  <th>Numéro</th>
+                  <th>Compteur</th>
+                  <th>Période</th>
+                  <th>Consommation</th>
+                  <th>Montant</th>
+                  <th>Statut</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="corps-factures"></tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+
+      <!-- ---------- Espace administrateur (ROLE_ADMIN uniquement) ---------- -->
+      <div id="panneau-admin" class="panneau" hidden>
+        <div class="panneau-entete">
+          <h2>Espace administrateur</h2>
+        </div>
+
+        <div class="grille-formulaires">
+
+          <article class="carte">
+            <h3>Créer un compteur</h3>
+            <form id="form-compteur" class="formulaire">
+              <div class="champ">
+                <label for="compteur-reference">Référence</label>
+                <input id="compteur-reference" type="text" maxlength="50" placeholder="CPT-ELEC-010" required>
+              </div>
+              <div class="champ">
+                <label for="compteur-type">Type</label>
+                <select id="compteur-type" required>
+                  <option value="ELECTRICITE">Électricité</option>
+                  <option value="EAU">Eau</option>
+                  <option value="GAZ">Gaz</option>
+                </select>
+              </div>
+              <div class="champ">
+                <label for="compteur-seuil">Seuil d'alerte</label>
+                <input id="compteur-seuil" type="number" step="0.01" min="0.01" placeholder="250" required>
+              </div>
+              <div class="champ">
+                <label for="compteur-email">Email du client</label>
+                <input id="compteur-email" type="email" placeholder="client@energie.tn" required>
+              </div>
+              <button type="submit" class="btn btn-primaire">Créer le compteur</button>
+            </form>
+          </article>
+
+          <article class="carte">
+            <h3>Saisir un relevé</h3>
+            <form id="form-releve" class="formulaire">
+              <div class="champ">
+                <label for="releve-compteur-id">Identifiant du compteur</label>
+                <input id="releve-compteur-id" type="number" min="1" step="1" list="liste-compteurs"
+                       placeholder="1" required>
+              </div>
+              <div class="champ">
+                <label for="releve-valeur">Valeur du relevé</label>
+                <input id="releve-valeur" type="number" min="0" step="0.01" placeholder="120" required>
+              </div>
+              <button type="submit" class="btn btn-primaire">Enregistrer le relevé</button>
+            </form>
+            <p class="aide">
+              Un relevé supérieur au seuil d'alerte publie un événement RabbitMQ, envoie un email (MailHog)
+              et crée une notification.
+            </p>
+          </article>
+
+          <article class="carte">
+            <h3>Générer une facture</h3>
+            <form id="form-facture" class="formulaire">
+              <div class="champ">
+                <label for="facture-compteur-id">Identifiant du compteur</label>
+                <input id="facture-compteur-id" type="number" min="1" step="1" list="liste-compteurs"
+                       placeholder="1" required>
+              </div>
+              <div class="champ">
+                <label for="facture-debut">Début de période</label>
+                <input id="facture-debut" type="date" required>
+              </div>
+              <div class="champ">
+                <label for="facture-fin">Fin de période</label>
+                <input id="facture-fin" type="date" required>
+              </div>
+              <button type="submit" class="btn btn-primaire">Générer la facture</button>
+            </form>
+            <p class="aide">
+              La consommation de la période est calculée par billing-service (aucun relevé sur la période → erreur 400).
+            </p>
+          </article>
+
+        </div>
+        <!-- Suggestions d'identifiants de compteurs pour les formulaires releve et facture -->
+        <datalist id="liste-compteurs"></datalist>
+      </div>
+
+      <!-- ---------- Panneau simulateur (ROLE_ADMIN uniquement) ---------- -->
+      <div id="panneau-simulateur" class="panneau" hidden>
+        <div class="panneau-entete">
+          <h2>Simulateur de compteur</h2>
+          <div class="actions-entete">
+            <!-- État courant : « En marche » ou « Arrêté » -->
+            <span id="statut-etat" class="badge badge-neutre">Arrêté</span>
+            <!-- Bouton manuel visible par tous (admin et client en lecture seule) -->
+            <button type="button" id="btn-sim-rafraichir" class="btn btn-secondaire btn-petit">Actualiser le statut</button>
+          </div>
+        </div>
+
+        <!-- Compteur numérique réaliste dessiné en HTML/CSS (aucune image externe) -->
+        <article class="carte carte-compteur">
+          <div id="compteur-numerique" class="compteur-numerique" role="group"
+               aria-label="Compteur numérique simulé">
+            <!-- Vis de fixation du boîtier gris -->
+            <span class="compteur-vis vis-hg" aria-hidden="true"></span>
+            <span class="compteur-vis vis-hd" aria-hidden="true"></span>
+            <span class="compteur-vis vis-bg" aria-hidden="true"></span>
+            <span class="compteur-vis vis-bd" aria-hidden="true"></span>
+
+            <div class="compteur-entete">
+              <span class="compteur-marque">Énergie</span>
+              <span class="compteur-modele">Compteur numérique</span>
+            </div>
+
+            <!-- Écran LCD sombre avec chiffres vert clair en police monospace -->
+            <div class="compteur-ecran">
+              <div class="compteur-lcd">
+                <span id="compteur-valeur" class="compteur-chiffres">00000.0</span>
+                <span class="compteur-unite">kWh</span>
+              </div>
+              <div class="compteur-reference">
+                <span class="compteur-reference-label">Référence</span>
+                <span id="compteur-num-reference">—</span>
+              </div>
+            </div>
+
+            <!-- Deux voyants : vert = normal, rouge clignotant = seuil dépassé -->
+            <div class="compteur-voyants">
+              <span class="voyant-item">
+                <span id="voyant-normal" class="voyant voyant-vert" aria-hidden="true"></span>
+                Normal
+              </span>
+              <span class="voyant-item">
+                <span id="voyant-alerte" class="voyant voyant-rouge" aria-hidden="true"></span>
+                Seuil dépassé
+              </span>
+            </div>
+
+            <!-- Petite jauge de consommation par rapport au seuil d'alerte -->
+            <div class="compteur-jauge-bloc">
+              <div class="compteur-jauge-legende">
+                <span id="compteur-jauge-seuil">Seuil d'alerte : —</span>
+                <span id="compteur-jauge-texte">Seuil inconnu</span>
+              </div>
+              <div id="compteur-jauge" class="compteur-jauge" role="progressbar"
+                   aria-label="Consommation par rapport au seuil d'alerte"
+                   aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <div id="jauge-remplissage" class="compteur-jauge-remplissage"></div>
+              </div>
+            </div>
+          </div>
+          <p class="compteur-legende">
+            Valeur courante lue via <code>GET /api/simulateur/statut</code>, rafraîchie toutes les 3 secondes.
+          </p>
+        </article>
+
+        <!-- Message affiche uniquement pour les clients (panneau en lecture seule) -->
+        <p id="simulateur-lecture-seule" class="aide aide-simulateur" hidden>
+          Mode lecture seule : le pilotage du simulateur est réservé aux administrateurs.
+          Le statut est rafraîchi automatiquement toutes les 3 secondes.
+        </p>
+
+        <!-- Carte de pilotage masquee pour les clients (ROLE_ADMIN uniquement) -->
+        <article id="carte-pilotage-simulateur" class="carte">
+          <h3>Pilotage du compteur</h3>
+          <form id="form-simulateur" class="formulaire">
+            <div class="grille-parametres">
+              <div class="champ">
+                <label for="sim-compteur-id">Identifiant du compteur</label>
+                <input id="sim-compteur-id" type="number" min="1" step="1" value="1">
+              </div>
+              <div class="champ">
+                <label for="sim-intervalle">Intervalle (secondes)</label>
+                <input id="sim-intervalle" type="number" min="1" step="1" value="5">
+              </div>
+              <div class="champ">
+                <label for="sim-pas">Pas (incrément)</label>
+                <input id="sim-pas" type="number" min="0.01" step="0.01" value="10">
+              </div>
+              <div class="champ">
+                <label for="sim-valeur-initiale">Valeur initiale</label>
+                <input id="sim-valeur-initiale" type="number" min="0" step="0.01" value="0">
+              </div>
+            </div>
+            <div class="rangee-boutons">
+              <button type="submit" class="btn btn-primaire">Démarrer</button>
+              <button type="button" id="btn-sim-arreter" class="btn btn-danger">Arrêter</button>
+              <button type="button" id="btn-sim-releve" class="btn btn-secondaire">Relevé immédiat</button>
+              <button type="button" id="btn-sim-forcer" class="btn btn-avertissement">Forcer un dépassement</button>
+            </div>
+          </form>
+        </article>
+
+        <article class="carte">
+          <h3>Détails de la simulation</h3>
+          <div class="grille-statut">
+            <div class="statut-case"><span>Compteur</span><strong id="statut-compteur">—</strong></div>
+            <div class="statut-case"><span>Intervalle</span><strong id="statut-intervalle">—</strong></div>
+            <div class="statut-case"><span>Pas</span><strong id="statut-pas">—</strong></div>
+            <div class="statut-case"><span>Relevés envoyés</span><strong id="statut-nombre-releves">—</strong></div>
+            <div class="statut-case"><span>Dernier relevé</span><strong id="statut-dernier-releve">—</strong></div>
+            <div class="statut-case"><span>Dernier dépassement</span><strong id="statut-dernier-depassement">—</strong></div>
+            <div class="statut-case"><span>Date du dernier envoi</span><strong id="statut-date-envoi">—</strong></div>
+          </div>
+        </article>
+      </div>
+
+    </section>
+  </main>
+
+  <footer class="pied">
+    Interface de démonstration — HTML, CSS et JavaScript pur (fetch), servie par la Gateway sur le port 8080.
+  </footer>
+
+</body>
+</html>

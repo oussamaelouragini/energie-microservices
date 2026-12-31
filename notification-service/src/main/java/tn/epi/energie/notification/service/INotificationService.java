@@ -20,4 +20,7 @@ public interface INotificationService {
     Page<NotificationResponse> findByCompteur(Long compteurId, String userEmail, boolean admin, Pageable pageable);
 
     NotificationResponse marquerLue(Long id, String userEmail, boolean admin);
+
+    /** Supprime une notification existante (ADMIN ou CLIENT destinataire). */
+    void delete(Long id, String userEmail, boolean admin);
 }

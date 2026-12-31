@@ -20,8 +20,9 @@ import java.util.Arrays;
 
 /**
  * Controleur REST du simulateur de compteur numerique, expose via la Gateway
- * sous /api/simulateur. Toutes les actions sont reservees a ROLE_ADMIN
- * (verifie par la Gateway et en defense en profondeur par ce controleur).
+ * sous /api/simulateur. Le statut est consultable en lecture seule par ROLE_ADMIN
+ * et ROLE_CLIENT ; les actions de pilotage sont reservees a ROLE_ADMIN (verifie
+ * par la Gateway et en defense en profondeur par ce controleur).
  */
 @Validated
 @RestController
@@ -36,10 +37,10 @@ public class SimulateurController {
     }
 
     @GetMapping("/statut")
-    @Operation(summary = "Statut courant de la simulation")
+    @Operation(summary = "Statut courant de la simulation (lecture seule admin ou client)")
     public SimulateurStatutResponse statut(
             @RequestHeader(value = "X-User-Roles", required = false) String roles) {
-        requireAdmin(roles);
+        requireAdminOrClient(roles);
         return simulateurService.statut();
     }
 
@@ -83,18 +84,28 @@ public class SimulateurController {
         return simulateurService.forcerDepassement();
     }
 
-    private boolean isAdmin(String roles) {
+    private boolean hasRole(String roles, String roleAttendu) {
         if (roles == null) {
             return false;
         }
         return Arrays.stream(roles.split(","))
                 .map(String::trim)
-                .anyMatch("ROLE_ADMIN"::equalsIgnoreCase);
+                .anyMatch(roleAttendu::equalsIgnoreCase);
+    }
+
+    private boolean isAdmin(String roles) {
+        return hasRole(roles, "ROLE_ADMIN");
     }
 
     private void requireAdmin(String roles) {
         if (!isAdmin(roles)) {
             throw new AccessDeniedException("Action reservee aux administrateurs");
+        }
+    }
+
+    private void requireAdminOrClient(String roles) {
+        if (!isAdmin(roles) && !hasRole(roles, "ROLE_CLIENT")) {
+            throw new AccessDeniedException("Consultation reservee aux utilisateurs authentifies");
         }
     }
 }

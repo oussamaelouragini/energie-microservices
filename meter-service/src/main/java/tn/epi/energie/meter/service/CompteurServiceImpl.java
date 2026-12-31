@@ -89,8 +89,13 @@ public class CompteurServiceImpl implements ICompteurService {
     }
 
     @Override
-    public void delete(Long id) {
+    public void delete(Long id, String userEmail, boolean admin) {
         Compteur compteur = getCompteurOrThrow(id);
+        // Un client ne peut supprimer que ses propres compteurs ; un admin supprime tout
+        if (!admin && (userEmail == null
+                || !compteur.getEmailClient().equalsIgnoreCase(userEmail.trim()))) {
+            throw new AccessDeniedException("Vous n'avez pas acces a ce compteur");
+        }
         compteurRepository.delete(compteur);
     }
 

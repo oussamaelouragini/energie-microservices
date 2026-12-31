@@ -23,5 +23,6 @@ public interface ICompteurService {
 
     CompteurResponse update(Long id, CompteurRequest request);
 
-    void delete(Long id);
+    /** Supprime un compteur (ADMIN ou CLIENT proprietaire). */
+    void delete(Long id, String userEmail, boolean admin);
 }

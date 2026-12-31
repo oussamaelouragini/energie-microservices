@@ -150,6 +150,14 @@ public class FactureServiceImpl implements IFactureService {
         return factureMapper.toResponse(factureRepository.save(facture));
     }
 
+    @Override
+    public void delete(Long id, String userEmail, boolean admin) {
+        // La facture doit exister (sinon 404), appartenir a l'utilisateur (ou admin), puis etre supprimee
+        Facture facture = getFactureOrThrow(id);
+        checkOwnership(facture, userEmail, admin);
+        factureRepository.delete(facture);
+    }
+
     /**
      * Calcule le montant par tranches :
      * - consommation <= limite : consommation x prix tranche 1 ;

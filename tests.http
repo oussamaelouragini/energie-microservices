@@ -439,7 +439,7 @@ GET {{gateway}}/api/factures/9999
 Authorization: Bearer {{signinAdmin.response.body.$.token}}
 
 # =====================================================================
-# 6. METER-SIMULATOR : COMPTEUR NUMERIQUE SIMULE (port 8086, ADMIN)
+# 6. METER-SIMULATOR : COMPTEUR NUMERIQUE SIMULE (port 8086, statut ADMIN/CLIENT, pilotage ADMIN)
 #    Le simulateur genere des releves via reading-service en OpenFeign.
 #    Il cible ici le compteur 1 (CPT-ELEC-001, seuil d'alerte 300).
 # =====================================================================
@@ -447,7 +447,7 @@ Authorization: Bearer {{signinAdmin.response.body.$.token}}
 ### 6.1 Consulter le statut du simulateur sans JWT (attendu 401)
 GET {{gateway}}/api/simulateur/statut
 
-### 6.2 Consulter le statut du simulateur en client (attendu 403, reserve a ROLE_ADMIN)
+### 6.2 Consulter le statut du simulateur en client (attendu 200, lecture seule autorisee)
 GET {{gateway}}/api/simulateur/statut
 Authorization: Bearer {{signinClient.response.body.$.token}}
 
@@ -498,6 +498,7 @@ Authorization: Bearer {{signinAdmin.response.body.$.token}}
 
 ### 6.13 Verifier la notification d'alerte du simulateur (attendu 200, message avec "seuil d'alerte")
 # (patienter 2 secondes apres la requete 6.8)
+# @name notificationsSimulateur
 GET {{gateway}}/api/notifications?lue=false&page=0&size=20
 Authorization: Bearer {{signinAdmin.response.body.$.token}}
 
@@ -505,19 +506,80 @@ Authorization: Bearer {{signinAdmin.response.body.$.token}}
 GET {{mailhog}}/api/v2/messages
 
 # =====================================================================
-# 7. NETTOYAGE DU COMPTEUR DE DEMO
-#    Les releves, factures et notifications deja crees restent en base
-#    (pas de cle etrangere entre services).
+# 7. SUPPRESSIONS (ADMIN OU CLIENT PROPRIETAIRE) ET NETTOYAGE
+#    Un client peut supprimer ses propres donnees (204) mais pas celles
+#    d'un autre client (403) ; un admin peut tout supprimer (204).
+#    Pas de cle etrangere entre services : chaque suppression est locale.
 # =====================================================================
 
-### 7.1 Supprimer le compteur de demo en client (attendu 403)
+### 7.1 Supprimer un releve du client (proprietaire) (attendu 204)
+DELETE {{gateway}}/api/releves/{{releveSousSeuil.response.body.$.id}}
+Authorization: Bearer {{signinClient.response.body.$.token}}
+
+### 7.2 Verifier la suppression du releve (attendu 404)
+GET {{gateway}}/api/releves/{{releveSousSeuil.response.body.$.id}}
+Authorization: Bearer {{signinAdmin.response.body.$.token}}
+
+### 7.3 Supprimer un releve d'un autre client en client (attendu 403)
+DELETE {{gateway}}/api/releves/4
+Authorization: Bearer {{signinClient.response.body.$.token}}
+
+### 7.4 Supprimer un releve en admin (attendu 204)
+DELETE {{gateway}}/api/releves/{{releveDepassement.response.body.$.id}}
+Authorization: Bearer {{signinAdmin.response.body.$.token}}
+
+### 7.5 Verifier la suppression du releve par l'admin (attendu 404)
+GET {{gateway}}/api/releves/{{releveDepassement.response.body.$.id}}
+Authorization: Bearer {{signinAdmin.response.body.$.token}}
+
+### 7.6 Supprimer une notification du client (destinataire) (attendu 204)
+DELETE {{gateway}}/api/notifications/{{notificationsAdmin.response.body.$.content[0].id}}
+Authorization: Bearer {{signinClient.response.body.$.token}}
+
+### 7.7 Verifier la suppression de la notification (attendu 404)
+GET {{gateway}}/api/notifications/{{notificationsAdmin.response.body.$.content[0].id}}
+Authorization: Bearer {{signinAdmin.response.body.$.token}}
+
+### 7.8 Supprimer une notification d'un autre client en client (attendu 403)
+DELETE {{gateway}}/api/notifications/2
+Authorization: Bearer {{signinClient.response.body.$.token}}
+
+### 7.9 Supprimer la notification du simulateur en admin (attendu 204)
+DELETE {{gateway}}/api/notifications/{{notificationsSimulateur.response.body.$.content[0].id}}
+Authorization: Bearer {{signinAdmin.response.body.$.token}}
+
+### 7.10 Verifier la suppression de la notification par l'admin (attendu 404)
+GET {{gateway}}/api/notifications/{{notificationsSimulateur.response.body.$.content[0].id}}
+Authorization: Bearer {{signinAdmin.response.body.$.token}}
+
+### 7.11 Supprimer la facture du client (proprietaire) (attendu 204)
+DELETE {{gateway}}/api/factures/{{factureGeneree.response.body.$.id}}
+Authorization: Bearer {{signinClient.response.body.$.token}}
+
+### 7.12 Verifier la suppression de la facture (attendu 404)
+GET {{gateway}}/api/factures/{{factureGeneree.response.body.$.id}}
+Authorization: Bearer {{signinAdmin.response.body.$.token}}
+
+### 7.13 Supprimer la facture d'un autre client en client (attendu 403)
+DELETE {{gateway}}/api/factures/{{factureClient2.response.body.$.id}}
+Authorization: Bearer {{signinClient.response.body.$.token}}
+
+### 7.14 Supprimer la facture en admin (attendu 204)
+DELETE {{gateway}}/api/factures/{{factureClient2.response.body.$.id}}
+Authorization: Bearer {{signinAdmin.response.body.$.token}}
+
+### 7.15 Verifier la suppression de la facture par l'admin (attendu 404)
+GET {{gateway}}/api/factures/{{factureClient2.response.body.$.id}}
+Authorization: Bearer {{signinAdmin.response.body.$.token}}
+
+### 7.16 Supprimer le compteur de demo du client (proprietaire) (attendu 204)
 DELETE {{gateway}}/api/compteurs/{{createCompteur.response.body.$.id}}
 Authorization: Bearer {{signinClient.response.body.$.token}}
 
-### 7.2 Supprimer le compteur de demo en admin (attendu 204)
-DELETE {{gateway}}/api/compteurs/{{createCompteur.response.body.$.id}}
-Authorization: Bearer {{signinAdmin.response.body.$.token}}
-
-### 7.3 Verifier la suppression du compteur de demo (attendu 404)
+### 7.17 Verifier la suppression du compteur de demo (attendu 404)
 GET {{gateway}}/api/compteurs/{{createCompteur.response.body.$.id}}
 Authorization: Bearer {{signinAdmin.response.body.$.token}}
+
+### 7.18 Supprimer le compteur d'un autre client en client (attendu 403)
+DELETE {{gateway}}/api/compteurs/3
+Authorization: Bearer {{signinClient.response.body.$.token}}

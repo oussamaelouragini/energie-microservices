@@ -15,6 +15,9 @@ public interface IReleveService {
 
     ReleveResponse create(ReleveRequest request);
 
+    /** Supprime un releve existant (ADMIN ou CLIENT proprietaire). */
+    void delete(Long id, String userEmail, boolean admin);
+
     Page<ReleveResponse> search(Long compteurId, Boolean depassement, String emailClient, Pageable pageable);
 
     ReleveResponse findById(Long id, String userEmail, boolean admin);

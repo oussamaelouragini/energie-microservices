@@ -101,6 +101,15 @@ public class ReleveServiceImpl implements IReleveService {
     }
 
     @Override
+    public void delete(Long id, String userEmail, boolean admin) {
+        // Le releve doit exister (sinon 404), appartenir a l'utilisateur (ou admin), puis etre supprime
+        Releve releve = releveRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Releve introuvable : " + id));
+        checkOwnership(releve, userEmail, admin);
+        releveRepository.delete(releve);
+    }
+
+    @Override
     @Transactional(readOnly = true)
     public Page<ReleveResponse> search(Long compteurId, Boolean depassement, String emailClient,
                                        Pageable pageable) {
