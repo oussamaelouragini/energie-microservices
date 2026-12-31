@@ -41,8 +41,11 @@ Arret : `docker compose down` (ajouter `-v` pour supprimer aussi les volumes et 
 
 - Java 17
 - Docker Desktop demarre (MySQL sur le port 3307)
+- Git (pour cloner le depot)
 - Maven Wrapper inclus (`mvnw.cmd` sous Windows, `./mvnw` sous Linux/macOS)
 - Ports libres : 8888, 8761, 8080, 8081, 8082, 8083, 8084, 8085, 8086
+
+> **Valeurs de demonstration** : les identifiants et secrets presents dans ce depot (MySQL `root`/`root`, RabbitMQ `guest`/`guest`, cle JWT de demonstration, comptes `admin@energie.tn` / `Admin@12345` et `client@energie.tn` / `Client@12345`) sont uniquement des valeurs de demonstration locales ; aucune cle ni aucun mot de passe reel n'est stocke.
 
 ## Compiler
 
@@ -55,6 +58,12 @@ Depuis la racine du depot :
 ## Ordre de demarrage (obligatoire)
 
 `config-server` d'abord, puis `discovery-server`, puis les services metier, le simulateur et `api-gateway` (tous importent leur configuration depuis `http://localhost:8888`).
+
+Ordre de lancement depuis la racine du depot (`energie-microservices/`) :
+
+1. `docker compose up -d` (demarre MySQL, RabbitMQ et MailHog)
+2. `.\mvnw.cmd -DskipTests package` (compile les 9 modules)
+3. `.\start-all.ps1` (lance les 9 services dans l'ordre)
 
 Raccourci depuis la racine du depot (PowerShell) :
 

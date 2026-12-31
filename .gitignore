@@ -14,3 +14,12 @@ target/
 logs/
 .DS_Store
 Thumbs.db
+
+# Secrets locaux
+.env
+
+# Fichiers temporaires
+*.tmp
+*.bak
+*.swp
+*~
